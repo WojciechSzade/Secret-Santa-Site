@@ -24,10 +24,23 @@ class Group(models.Model):
     data_start = models.DateTimeField(null=True, blank=True)
     data_end = models.DateTimeField(null=True, blank=True,
         help_text="Enter the date and time when the Secret Santa gifts have to be ready")
+    game_started = models.BooleanField(default=False)
 
     def members(self):
         """Return a list of members in the group"""
         return Member.objects.filter(group=self)
+
+    def member_count(self):
+        """Return the number of members in the group"""
+        return len(self.members())
+
+    def members_targets(self):
+        """Return a list of members and their targets"""
+        members = self.members()
+        targets = []
+        for member in members:
+            targets.append((member, member.target_member))
+        return targets
 
     def generate_rand(self, id, id_current_length):
         """Generate a random string of length id_current_length - len(id)"""
@@ -52,11 +65,26 @@ class Group(models.Model):
         else:
             self.id_length += 1
             return (self.generate_group_id())
-    
+
+    def draw_members(self):
+        """Draw members for the group"""
+        members = list(self.members())
+        random.shuffle(members)
+        for i in range(len(members)):
+            members[i].target_member = members[(i + 1) % len(members)]
+            members[i].save()
+        self.game_started = True
+        self.save()
+
+    def start(self):
+        """Start the game"""
+        self.draw_members()
+        self.game_started = True
+        self.save()
 
     def __str__(self):
         """Return a string representation of the model"""
-        return self.name
+        return self.name + " (" + self.group_id + ")"
 
     def save(self, *args, **kwargs):
         """Generate group_id and save the model"""
@@ -72,6 +100,7 @@ class Member(models.Model):
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
     date_created = models.DateTimeField(auto_now=True)
     date_modified = models.DateTimeField(auto_now=True)
+    target_member = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
         """Return a string representation of the model"""

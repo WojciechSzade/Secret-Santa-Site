@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect, HttpResponse
 from django.urls import reverse
 
-from .forms import GroupForm
+from .forms import GroupForm, MemberForm
 from .models import Group, Member
 
 # Create your views here.
@@ -24,4 +24,28 @@ def group(request, group_id):
     return render(request, "SecretSantaApp/group.html", context)
 
 def start(request, group_id):
-    return HttpResponse("You're starting the Secret Santa for group %s." % group_id)
+    """The group page after starting the game, also start procces being done here."""
+    group = Group.objects.get(group_id=group_id)
+    if not group.game_started:
+        if group.member_count() < 2:
+            return render(request, "SecretSantaApp/group.html", {"group": group, "error_message": "You need at least 2 members to start the game"})
+        else:
+            group.start()
+    return HttpResponse("Game started, you can now view the results:")
+
+def join(request, group_id):
+    """The join page, you can join a group here (enter your name)"""
+    group = Group.objects.get(group_id=group_id)
+
+    if group.game_started:
+        return render(request, "SecretSantaApp/group.html", {"group": group, "error_message": "The game has already started"})
+    else:
+        memberForm = MemberForm()
+        if request.method == "POST":
+            memberForm = MemberForm(request.POST)
+            if memberForm.is_valid():
+                new_member = memberForm.save(commit=False)
+                new_member.group = group
+                new_member.save()
+                return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[group.group_id]))
+        return render(request, "SecretSantaApp/join.html", {"group" : group, "memberForm" : memberForm})
