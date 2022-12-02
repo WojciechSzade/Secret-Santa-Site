@@ -1,0 +1,78 @@
+from django.db import models
+import random
+import string
+from django.core.exceptions import ValidationError
+
+from .validators import validate_id_length
+# Create your models here.
+
+
+class Member():
+    pass
+
+min_id_length = 4
+max_id_length = 12
+
+class Group(models.Model):
+    """A group of people that will be participating in a Secret Santa"""
+    id_length = models.IntegerField(default=min_id_length)
+    name = models.CharField(max_length=200, help_text="Enter a group name")
+    group_id = models.SlugField(
+        max_length=10, primary_key=True, verbose_name='Group ID')
+    date_created = models.DateTimeField(auto_now=True)
+    date_modified = models.DateTimeField(auto_now=True)
+    data_start = models.DateTimeField(null=True, blank=True)
+    data_end = models.DateTimeField(null=True, blank=True,
+        help_text="Enter the date and time when the Secret Santa gifts have to be ready")
+
+    def members(self):
+        """Return a list of members in the group"""
+        return Member.objects.filter(group=self)
+
+    def generate_rand(self, id, id_current_length):
+        """Generate a random string of length id_current_length - len(id)"""
+        for i in range(len(id), id_current_length):
+            id += random.choice(string.ascii_letters)
+        return id
+
+    def generate_group_id(self):
+        """A function used to generate unique group_id"""
+        validate_id_length(self.id_length)
+        if len(self.name) < self.id_length - 1:
+            id = self.name
+        else:
+            id = self.name[0:self.id_length - 1]
+        for i in range(9):
+            id = self.generate_rand(id, self.id_length)
+            if (Group.objects.filter(group_id = id).exists()):
+                continue
+            else:
+                self.group_id = id
+                return
+        else:
+            self.id_length += 1
+            return (self.generate_group_id())
+    
+
+    def __str__(self):
+        """Return a string representation of the model"""
+        return self.name
+
+    def save(self, *args, **kwargs):
+        """Generate group_id and save the model"""
+        self.generate_group_id()
+        self.id_length = len(self.group_id)
+        super(Group, self).save(*args, **kwargs)
+
+
+class Member(models.Model):
+    """A member of a group that will be participating in a Secret Santa"""
+    name = models.CharField(max_length=200, help_text="Enter a member name")
+    email = models.EmailField(max_length=200, help_text="Enter a member email")
+    group = models.ForeignKey(Group, on_delete=models.CASCADE)
+    date_created = models.DateTimeField(auto_now=True)
+    date_modified = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        """Return a string representation of the model"""
+        return self.name
