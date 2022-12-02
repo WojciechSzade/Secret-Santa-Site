@@ -27,6 +27,7 @@
                 <div class="hat"></div>
               </div>
             <div class="cover">
+                <h6>Welcome to {{ group.name }} group! Enter your name and email below to join the group and participate in the Secret Santa event.</h6>
                 <form class="flex-form" method="post">
                     {% csrf_token %}
                     <input type="text" name="name" maxlength="200" required="" id="id_name" placeholder="Enter your name">
