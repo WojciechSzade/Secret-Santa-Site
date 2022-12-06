@@ -31,21 +31,23 @@ def start(request, group_id):
             return render(request, "SecretSantaApp/group.html", {"group": group, "error_message": "You need at least 2 members to start the game"})
         else:
             group.start()
+    else:
+        return HttpResponse("Game already started")
     return HttpResponse("Game started, you can now view the results:")
 
 def join(request, group_id):
     """The join page, you can join a group here (enter your name)"""
     group = Group.objects.get(group_id=group_id)
-
+    if group is None:
+        return render(request, "SecretSantaApp/error.html", {"error_code": 404})
     if group.game_started:
-        return render(request, "SecretSantaApp/group.html", {"group": group, "error_message": "The game has already started"})
-    else:
-        memberForm = MemberForm()
-        if request.method == "POST":
-            memberForm = MemberForm(request.POST)
-            if memberForm.is_valid():
-                new_member = memberForm.save(commit=False)
-                new_member.group = group
-                new_member.save()
-                return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[group.group_id]))
-        return render(request, "SecretSantaApp/join.html", {"group" : group, "memberForm" : memberForm})
+        return render(request, "SecretSantaApp/error.html", {"group": group, "error_code": 403})
+    memberForm = MemberForm()
+    if request.method == "POST":
+        memberForm = MemberForm(request.POST)
+        if memberForm.is_valid():
+            new_member = memberForm.save(commit=False)
+            new_member.group = group
+            new_member.save()
+            return render(request, "SecretSantaApp/joined.html", {"group": group, "member": new_member})
+    return render(request, "SecretSantaApp/join.html", {"group" : group, "memberForm" : memberForm})

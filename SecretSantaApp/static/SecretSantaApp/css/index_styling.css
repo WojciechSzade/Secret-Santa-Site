@@ -36,6 +36,8 @@ a {
 
 
 .output {
+    position: absolute;
+    z-index: 10;
     background-color: #2980b9;
     border: 1px solid #fff;
     box-sizing: border-box;
@@ -73,6 +75,8 @@ header {
   }
 
   .cover {
+    position: absolute;
+    z-index: 10;
     height: 100vh;
     width: 100%;
     background: -webkit-gradient(linear, left top, left bottom, from(rgba(0, 0, 0, 0.05)), to(rgba(0, 0, 0, 0)));
@@ -147,7 +151,7 @@ header {
   display: flex;
   z-index: 10;
   position: relative;
-  width: 500px;
+  width: auto;
   box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.3);
 }
 

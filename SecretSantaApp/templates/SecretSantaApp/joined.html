@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta  charset="utf-8" />
+    </head>
+    <link rel="stylesheet" href="{% static 'SecretSantaApp/css/index_styling.css' %}">
+    <body>
+        <div class="container">
+            <header>
+                <h2>Secret Santa Site</h2>
+            </header>
+            <div class="canvas">
+                <div class="hands"></div>
+                <div class="arms"></div>
+                <div class="leg"></div>
+                <div class="leg"></div>
+                <div class="body"></div>
+                <div class="buttons"></div>
+                <div class="belt"></div>
+                <div class="beard"></div>
+                <div class="head"></div>
+                <div class="eyes"></div>
+                <div class="cheeks"></div>
+                <div class="mustache"></div>
+                <div class="mustache"></div>
+                <div class="hat"></div>
+              </div>
+            <div class="cover">
+                <h6>Welcome to {{ group.name }} group {{ member.name }}!</h6>
+                <h6>Once the game starts, you will be sent an email containing name of the person you're buying the present for!</h6>
+                </div>
+                
+            </div>
+    
+        </div>
+    </body>
+</html>

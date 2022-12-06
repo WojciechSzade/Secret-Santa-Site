@@ -9,4 +9,4 @@ class GroupForm(forms.ModelForm):
 class MemberForm(forms.ModelForm):
     class Meta:
         model = Member
-        fields = ['name', 'email']
+        fields = ['name', 'email', 'wishlist']

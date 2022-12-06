@@ -27,12 +27,13 @@
                 <div class="hat"></div>
               </div>
             <div class="cover">
+                <div class="output"<p>{{ request.get_host }}/join/{{ group.group_id }}</div> </h4>
                 <div class="list">
                     {% csrf_token %}
                     <ul>
                         <p> Current members of your {{ group.name }} Secret Santa group: <p>
                         {% for member in group.members %}
-                            <li>{{ member }} + {{ member.target_member }} </li>
+                            <li>{{ member }} : {{ member.email }} </li>
                         {% endfor %}
                     </ul>
                 </div>
