@@ -5,6 +5,7 @@ from django.db import models
 import random
 import string
 from django.core.exceptions import ValidationError
+from decouple import config
 
 from .validators import validate_id_length
 # Create your models here.
@@ -98,21 +99,12 @@ class Group(models.Model):
         self.send_emails()
         self.save()
 
-    def get_email_credentials(self, file):
-        """Get email credentials from a file"""
-        with open(file, 'r') as f:
-            lines = f.readlines()
-            return (lines[0].strip(), lines[1].strip())
-
     def send_emails(self):
         """Send emails to all members"""
         email_server = smtplib.SMTP('smtp.gmail.com', 587)
         email_server.starttls()
-        dir = "/SecretSantaApp/email_credentials/"
-        file = "gmail1.txt"
-        file_dir = os.getcwd() + dir + file
-        server_email, server_email_password = self.get_email_credentials(
-            file_dir)
+        server_email = config("GMAIL_EMAIL")
+        server_email_password = config("GMAIL_PASSWORD")
         email_server.login(server_email, server_email_password)
         for member in self.members():
             try:
@@ -121,7 +113,7 @@ class Group(models.Model):
                 raise ValidationError(
                     "An error occured while sending emails. Please try again")
         for member in self.members():
-            if(member.email_sent):
+            if (member.email_sent):
                 continue
             else:
                 raise ValidationError(
