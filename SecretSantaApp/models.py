@@ -158,7 +158,7 @@ class Member(models.Model):
         try:
             email_server.sendmail(server_email, email_address, message)
         except:
-            raise ValidationError("Email could not be sent")
+            raise ValidationError("Email could not be sent" + email_address)
         self.email_sent = True
         self.save()
 
