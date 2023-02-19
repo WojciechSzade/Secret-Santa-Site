@@ -1,9 +1,11 @@
 from django.shortcuts import render
 from django.http import HttpResponseRedirect, HttpResponse
 from django.urls import reverse
+from django.contrib.auth import authenticate, login, logout
 
 from .forms import GroupForm, MemberForm, UserForm
 from .models import Group, Member, User
+
 
 # Create your views here.
 def index(request):
@@ -19,6 +21,10 @@ def index(request):
 
 def group(request, group_id):
     """The group page, you can add members to the group here"""
+    if not request.user.is_authenticated:
+        return render(request, "SecretSantaApp/error.html", {"error_code": 403, "error_message": "You need to be logged in to view this page"})
+    if request.user.username != group_id:
+        return render(request, "SecretSantaApp/error.html", {"error_code": 403, "error_message": "You can only view your own group"})
     group = Group.objects.get(group_id=group_id)
     context = {"group": group}
     
@@ -70,5 +76,31 @@ def register(request, group_id):
             user = User.objects.create_user(username, email, password)
             group.creator_user = user
             group.save()
+            login(request, user)
             return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[group.group_id]))
     return render(request, "SecretSantaApp/register.html", {"group" : group, "userForm" : userForm})
+
+def login_view(request):
+    """The login page, you can login here"""
+    if request.method == "POST":
+        email = request.POST["email"]
+        password = request.POST["password"]
+        user = User.objects.get(email=email)
+        if user is None:
+            return render(request, "SecretSantaApp/login.html", {"message": "Invalid credentials"})
+        if type(user) is list:
+            if len(user) > 1:
+                return HttpResponse("Not implemented yet") # TODO handle multiple users with same email -> let them select group
+        group = Group.objects.get(creator_user=user)
+        if group is None:
+            return render(request, "SecretSantaApp/login.html", {"message": "No group found for this user"})
+        user_log = authenticate(request, username=group.group_id, password=password)
+        if user_log is not None:
+            login(request, user_log)
+            return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[group.group_id]))
+        else:
+            return render(request, "SecretSantaApp/login.html", {"message": "Invalid credentials"})
+
+    
+        
+    return render(request, "SecretSantaApp/login.html")

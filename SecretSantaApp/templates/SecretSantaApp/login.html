@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta  charset="utf-8" />
+    </head>
+    <link rel="stylesheet" href="{% static 'SecretSantaApp/css/index_styling.css' %}">
+    <body>
+        <div class="container">
+            <header>
+                <h2>Secret Santa Site</h2>
+            </header>
+            <div class="canvas">
+                <div class="hands"></div>
+                <div class="arms"></div>
+                <div class="leg"></div>
+                <div class="leg"></div>
+                <div class="body"></div>
+                <div class="buttons"></div>
+                <div class="belt"></div>
+                <div class="beard"></div>
+                <div class="head"></div>
+                <div class="eyes"></div>
+                <div class="cheeks"></div>
+                <div class="mustache"></div>
+                <div class="mustache"></div>
+                <div class="hat"></div>
+              </div>
+              <form class="flex-form" method="post">
+              {% csrf_token %}
+            <div class="cover">
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </div>
+        </form>
+    
+        </div>
+    </body>
+</html>
