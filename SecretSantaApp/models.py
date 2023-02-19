@@ -1,13 +1,11 @@
 import os
 from pathlib import Path
-import smtplib
 from django.db import models
 import random
 import string
 from django.core.exceptions import ValidationError
-from decouple import config
-
 from .validators import validate_id_length
+from .email import Mailing
 # Create your models here.
 
 
@@ -96,31 +94,11 @@ class Group(models.Model):
             raise ValidationError("The game has already started")
         self.draw_members()
         self.game_started = True
-        self.send_emails()
+        mailing = Mailing(self)
+        mailing.send_emails()
         self.save()
 
-    def send_emails(self):
-        """Send emails to all members"""
-        email_server = smtplib.SMTP('smtp.gmail.com', 587)
-        email_server.starttls()
-        server_email = config("GMAIL_EMAIL")
-        server_email_password = config("GMAIL_PASSWORD")
-        email_server.login(server_email, server_email_password)
-        for member in self.members():
-            try:
-                member.send_email(email_server, server_email)
-            except:
-                raise ValidationError(
-                    "An error occured while sending emails. Please try again")
-        for member in self.members():
-            if (member.email_sent):
-                continue
-            else:
-                raise ValidationError(
-                    "An error occured while sending emails. Please try again")
-        self.all_emails_sent = True
-        self.save()
-        email_server.quit()
+    
 
     def __str__(self):
         """Return a string representation of the model"""
@@ -147,20 +125,7 @@ class Member(models.Model):
         null=True, blank=True, help_text="Enter a wishlist for the member")
     email_sent = models.BooleanField(default=False)
 
-    def send_email(self, email_server, server_email):
-        """Send an email to the member with secret santa information"""
-        email_address = self.email
-        subject = "Secret Santa Information"
-        message = "Hello " + self.name + ",\n\n" + "You have been assigned " + self.target_member.name + \
-            " as your Secret Santa. " + "Their wishlist is:\n" + \
-            self.target_member.wishlist + "\n\n" + "Happy Holidays!"
-        message = 'Subject: {}\n\n{}'.format(subject, message)
-        try:
-            email_server.sendmail(server_email, email_address, message)
-        except:
-            raise ValidationError("Email could not be sent" + email_address)
-        self.email_sent = True
-        self.save()
+    
 
     def __str__(self):
         """Return a string representation of the model"""
