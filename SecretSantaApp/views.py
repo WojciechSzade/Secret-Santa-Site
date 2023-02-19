@@ -2,8 +2,8 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect, HttpResponse
 from django.urls import reverse
 
-from .forms import GroupForm, MemberForm
-from .models import Group, Member
+from .forms import GroupForm, MemberForm, UserForm
+from .models import Group, Member, User
 
 # Create your views here.
 def index(request):
@@ -13,7 +13,8 @@ def index(request):
         formGroup = GroupForm(request.POST)
         if formGroup.is_valid():
             new_group = formGroup.save()
-            return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[new_group.group_id]))
+            # return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[new_group.group_id]))
+            return HttpResponseRedirect(reverse("SecretSantaApp:register", args=[new_group.group_id]))
     return render(request, "SecretSantaApp/index.html", {"formGroup": formGroup})
 
 def group(request, group_id):
@@ -39,9 +40,9 @@ def join(request, group_id):
     """The join page, you can join a group here (enter your name)"""
     group = Group.objects.get(group_id=group_id)
     if group is None:
-        return render(request, "SecretSantaApp/error.html", {"error_code": 404})
+        return render(request, "SecretSantaApp/error.html", {"error_code": 404, "error_message": "Group not found"})
     if group.game_started:
-        return render(request, "SecretSantaApp/error.html", {"group": group, "error_code": 403})
+        return render(request, "SecretSantaApp/error.html", {"group": group, "error_code": 403, "error_message": "The game has already started"})
     memberForm = MemberForm()
     if request.method == "POST":
         memberForm = MemberForm(request.POST)
@@ -54,4 +55,20 @@ def join(request, group_id):
 
 def register(request, group_id):
     """The register page -> seen after creating a group. Used to link a group to it's creator user."""
-    pass
+    group = Group.objects.get(group_id=group_id)
+    if group is None:
+        return render(request, "SecretSantaApp/error.html", {"error_code": 404, "error_message": "Group not found"})
+    if group.creator_user is not None:
+        return render(request, "SecretSantaApp/error.html", {"group": group, "error_code": 403, "error_message": "This group already has a creator user"})
+    userForm = UserForm()
+    if request.method == "POST":
+        userForm = UserForm(request.POST)
+        if userForm.is_valid():
+            username = group.group_id
+            email = userForm.cleaned_data['email']
+            password = userForm.cleaned_data['password']
+            user = User.objects.create_user(username, email, password)
+            group.creator_user = user
+            group.save()
+            return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[group.group_id]))
+    return render(request, "SecretSantaApp/register.html", {"group" : group, "userForm" : userForm})

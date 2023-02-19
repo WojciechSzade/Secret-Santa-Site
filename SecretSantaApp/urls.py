@@ -15,5 +15,7 @@ urlpatterns = [
     # Start action
     path('start/<slug:group_id>/', views.start, name='start'),
     # Join action
-    path('join/<slug:group_id>/', views.join, name='join')
+    path('join/<slug:group_id>/', views.join, name='join'),
+    # Register action
+    path('register/<slug:group_id>/', views.register, name='register'),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

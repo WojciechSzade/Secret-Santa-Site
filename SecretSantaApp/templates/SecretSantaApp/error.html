@@ -27,13 +27,9 @@
                 <div class="hat"></div>
               </div>
             <div class="cover">
-                {{ if error_code == "403": }}
-                    <h6>Error number 403!</h6>
-                    <h6>The group {{ group_name }} has already started the game!</h6>
-                    <h6>You can't join the game anymore!</h6>
-                    
-                {{ else: }}
-                    <h6>Unknown error!</h6>
+                <h6>Oops! Something went wrong!</h6>
+                <h6>Error code: {{ error_code }}</h6>
+                <h6>Error message: {{ error_message }}</h6>
                 </div>
                 
             </div>
