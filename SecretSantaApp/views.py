@@ -51,3 +51,7 @@ def join(request, group_id):
             new_member.save()
             return render(request, "SecretSantaApp/joined.html", {"group": group, "member": new_member})
     return render(request, "SecretSantaApp/join.html", {"group" : group, "memberForm" : memberForm})
+
+def register(request, group_id):
+    """The register page -> seen after creating a group. Used to link a group to it's creator user."""
+    pass

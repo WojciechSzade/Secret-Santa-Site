@@ -4,6 +4,8 @@ from django.db import models
 import random
 import string
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
+
 from .validators import validate_id_length
 from .email import Mailing
 # Create your models here.
@@ -24,6 +26,8 @@ class Group(models.Model):
     budget = models.IntegerField(default=0)
     group_id = models.SlugField(
         max_length=10, primary_key=True, verbose_name='Group ID')
+    creator_user = models.ForeignKey(
+        User, on_delete=models.CASCADE, null=True, blank=True)
     date_created = models.DateTimeField(auto_now=True, editable=True)
     date_modified = models.DateTimeField(auto_now=True, editable=True)
     data_start = models.DateTimeField(null=True, blank=True)
@@ -98,8 +102,6 @@ class Group(models.Model):
         mailing.send_emails()
         self.save()
 
-    
-
     def __str__(self):
         """Return a string representation of the model"""
         return self.name + " (" + self.group_id + ")"
@@ -124,8 +126,6 @@ class Member(models.Model):
     wishlist = models.TextField(
         null=True, blank=True, help_text="Enter a wishlist for the member")
     email_sent = models.BooleanField(default=False)
-
-    
 
     def __str__(self):
         """Return a string representation of the model"""
