@@ -9,11 +9,11 @@ from . import views
 app_name = 'SecretSantaApp'
 urlpatterns = [
     # Home page
-    path('', views.index, name='index'),
+    path('', views.index.as_view(), name='index'),
     # Group page
-    path('group/<slug:group_id>/', views.group, name='group'),
+    path('group/<slug:group_id>/', views.group.as_view(), name='group'),
     # Start action
-    path('start/<slug:group_id>/', views.start, name='start'),
+    path('start/<slug:group_id>/', views.start.as_view(), name='start'),
     # Join action
-    path('join/<slug:group_id>/', views.join, name='join')
+    path('join/<slug:group_id>/', views.join.as_view(), name='join')
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
