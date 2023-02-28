@@ -2,6 +2,10 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect, HttpResponse
 from django.urls import reverse
 from django.views import View
+from django.contrib.auth import authenticate, login, logout
+
+from .models import Group, Member, User
+from .forms import GroupForm, MemberForm, UserForm
 
 
 # Create your views here.
@@ -18,7 +22,7 @@ class index(View):
         form =  self.form_class(request.POST)
         if form.is_valid():
             new_group = form.save()
-            return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[new_group.group_id]))
+            return HttpResponseRedirect(reverse("SecretSantaApp:register", args=[new_group.group_id]))
 
         return render(request, self.template_name, {"formGroup": form})
 
@@ -37,14 +41,26 @@ class index(View):
 
 class group(View):
     """The group page, you can add members to the group here"""
+    #write based on the commented function below
+    template_name = "SecretSantaApp/group.html"
     def get(self, request, group_id):
+        if not request.user.is_authenticated:
+            return render(request, "SecretSantaApp/error.html", {"error_code": 403, "error_message": "You need to be logged in to view this page"})
+        if request.user.username != group_id:
+            return render(request, "SecretSantaApp/error.html", {"error_code": 403, "error_message": "You can only view your own group"})
         group = Group.objects.get(group_id=group_id)
         context = {"group": group}
-        return render(request, "SecretSantaApp/group.html", context)
+        return render(request, self.template_name, context)
+
+
 
 
 # def group(request, group_id):
 #     """The group page, you can add members to the group here"""
+#     if not request.user.is_authenticated:
+#         return render(request, "SecretSantaApp/error.html", {"error_code": 403, "error_message": "You need to be logged in to view this page"})
+#     if request.user.username != group_id:
+#         return render(request, "SecretSantaApp/error.html", {"error_code": 403, "error_message": "You can only view your own group"})
 #     group = Group.objects.get(group_id=group_id)
 #     context = {"group": group}
     
@@ -96,7 +112,7 @@ class join(View):
             new_member.group = self.group
             new_member.save()
             return render(request, "SecretSantaApp/joined.html", {"group": group, "member": new_member})
-    return render(request, "SecretSantaApp/join.html", {"group" : group, "memberForm" : memberForm})
+        return render(request, "SecretSantaApp/join.html", {"group" : group, "memberForm" : self.form_class})
 
 def register(request, group_id):
     """The register page -> seen after creating a group. Used to link a group to it's creator user."""
@@ -139,7 +155,4 @@ def login_view(request):
             return HttpResponseRedirect(reverse("SecretSantaApp:group", args=[group.group_id]))
         else:
             return render(request, "SecretSantaApp/login.html", {"message": "Invalid credentials"})
-
-    
-        
     return render(request, "SecretSantaApp/login.html")
