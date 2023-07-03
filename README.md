@@ -9,3 +9,6 @@ Project in development, not completed yet.
  -After starting every user gets an information on his email with the person he's buying the gift for and his/her wishlist.  
 A screenshot of current main page:
 ![image](https://user-images.githubusercontent.com/96198418/205513587-6a365012-e739-42b5-acc7-b8832c839f39.png)
+
+An unfished in development (mostly frontend) version is avaiable here:  
+https://secretsantawebapp.pythonanywhere.com/
