@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest",
-    "generate:api": "uv run --directory ../backend python -m app.openapi > openapi.json && orval"
+    "generate:api": "uv run --directory ../backend python -m app.openapi > openapi.json && orval",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
@@ -29,6 +30,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "msw": "^3.0.11",
     "orval": "^8.53.0",
