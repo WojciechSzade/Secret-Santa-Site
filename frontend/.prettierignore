@@ -1,1 +1,4 @@
+# Build output and generator input (git-ignored at the repo root, which Prettier does not read)
+dist/
+openapi.json
 package-lock.json

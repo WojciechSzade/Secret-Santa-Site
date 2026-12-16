@@ -6,7 +6,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 from app.config import Settings
 
-POSTGRES_IMAGE = "postgres:17-alpine"
+POSTGRES_IMAGE = "postgres:18-alpine"
 
 
 @pytest.fixture(scope="session")

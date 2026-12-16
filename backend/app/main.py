@@ -11,7 +11,14 @@ def operation_id(route: APIRoute) -> str:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Secret Santa API", generate_unique_id_function=operation_id)
+    app = FastAPI(
+        title="Secret Santa API",
+        generate_unique_id_function=operation_id,
+        # Everything under /api, so the docs are reachable through the same proxy route.
+        openapi_url="/api/openapi.json",
+        docs_url="/api/docs",
+        redoc_url=None,
+    )
     app.include_router(health.router, prefix="/api")
     return app
 
