@@ -16,7 +16,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**'],
-      exclude: ['src/api/generated.ts', 'src/test/**'],
+      // Generated code, test helpers and the entry point (wiring only, no logic).
+      exclude: ['src/api/generated.ts', 'src/test/**', 'src/main.tsx'],
       reporter: ['text', 'html'],
     },
   },
