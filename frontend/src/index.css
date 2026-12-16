@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --color-snow: #fbf8f3;
+  --color-pine-100: #e3ede7;
+  --color-pine-600: #2f6b4f;
+  --color-pine-800: #1d4434;
+  --color-pine-950: #0f241b;
+  --color-cranberry-500: #c0394b;
+  --color-cranberry-600: #a12a3c;
+  --color-gold-400: #d9b25c;
+}
+
+@layer base {
+  body {
+    @apply bg-snow font-sans text-pine-950 antialiased;
+  }
+}

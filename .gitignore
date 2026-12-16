@@ -13,15 +13,15 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Node
+# Node / Vite
 node_modules/
 dist/
 coverage/
 *.tsbuildinfo
-
-# Cypress
-cypress/videos/
-cypress/screenshots/
+*.local
+*.log
+# Intermediate input of `npm run generate:api`
+frontend/openapi.json
 
 # Editors & OS
 .vscode/
